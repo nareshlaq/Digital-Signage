@@ -1,32 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>MTR-A Digital Signage Testing</title>
+<title>MTR-A Digital Signage QA Monitor</title>
 
 <style>
-
 * {
     box-sizing: border-box;
 }
 
 html, body {
+    margin: 0;
     width: 100%;
     height: 100%;
-    margin: 0;
 }
 
 body {
     background: #000;
     color: white;
-    font-family: Arial, sans-serif;
+    font-family: "Segoe UI", Arial, sans-serif;
     overflow: hidden;
 }
-
-/* Background Video */
 
 #backgroundVideo {
     position: fixed;
@@ -34,18 +29,17 @@ body {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    background: #000;
     z-index: 0;
 }
 
-/* Header */
-
 .header {
     position: absolute;
-    top: 25px;
+    top: 24px;
     left: 30px;
-    z-index: 1;
-    background: rgba(0,0,0,0.7);
-    padding: 20px 30px;
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.72);
+    padding: 18px 28px;
     border-radius: 12px;
 }
 
@@ -57,73 +51,112 @@ body {
 
 .header p {
     margin: 0;
-    font-size: 18px;
+    font-size: 17px;
 }
-
-/* Monitoring Panel */
 
 .monitor {
     position: absolute;
-    bottom: 30px;
-    right: 30px;
-    z-index: 1;
-    background: rgba(0,0,0,0.85);
-    padding: 25px;
-    border-radius: 15px;
-    width: 420px;
-    max-width: calc(100% - 60px);
+    bottom: 25px;
+    right: 25px;
+    z-index: 2;
+    width: 430px;
+    max-width: calc(100% - 50px);
+    padding: 24px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .monitor h2 {
-    margin-top: 0;
+    margin: 0 0 18px;
     color: #55c5ff;
+    font-size: 24px;
 }
 
 .metric {
-    font-size: 21px;
-    margin: 15px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 12px 0;
+    font-size: 17px;
 }
 
 .value {
     color: #00ff99;
     font-weight: bold;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.warning {
+    color: #ffcc00;
+}
+
+.error {
+    color: #ff6666;
+}
+
+#debugPanel {
+    display: none;
+    position: absolute;
+    top: 160px;
+    left: 30px;
+    z-index: 3;
+    width: min(720px, calc(100% - 60px));
+    max-height: 55vh;
+    overflow: auto;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.9);
+    border: 1px solid #55c5ff;
+    border-radius: 10px;
+    color: #9dffb0;
+    font: 13px/1.5 monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 @media (max-width: 600px) {
-
     .header {
-        top: 12px;
-        left: 12px;
+        top: 10px;
+        left: 10px;
         padding: 12px;
     }
 
     .header h1 {
-        font-size: 24px;
+        font-size: 23px;
     }
 
     .header p {
-        font-size: 13px;
+        font-size: 12px;
     }
 
     .monitor {
-        right: 12px;
-        bottom: 12px;
-        padding: 15px;
-        max-width: calc(100% - 24px);
+        right: 10px;
+        bottom: 10px;
+        max-width: calc(100% - 20px);
+        padding: 14px;
+    }
+
+    .monitor h2 {
+        font-size: 19px;
     }
 
     .metric {
-        font-size: 16px;
-        margin: 10px 0;
+        font-size: 13px;
+        margin: 9px 0;
+    }
+
+    #debugPanel {
+        top: 100px;
+        left: 10px;
+        width: calc(100% - 20px);
+        font-size: 11px;
     }
 }
-
 </style>
 </head>
 
 <body>
-
-<!-- Video -->
 
 <video
     id="backgroundVideo"
@@ -132,329 +165,517 @@ body {
     preload="auto"
 >
     <source src="signage.mp4" type="video/mp4">
+    Your browser does not support HTML5 video.
 </video>
 
-<!-- Header -->
-
 <div class="header">
-
     <h1>TekVizion Labs</h1>
-
-    <p>Microsoft Teams Rooms Digital Signage Testing</p>
-
+    <p>Microsoft Teams Rooms Digital Signage QA Testing</p>
 </div>
 
-<!-- Monitor -->
-
 <div class="monitor">
-
     <h2>Digital Signage Monitor</h2>
 
     <div class="metric">
-        Status:
+        <span>Status</span>
         <span class="value" id="status">Starting</span>
     </div>
 
     <div class="metric">
-        Total Playing Time:
+        <span>Audio</span>
+        <span class="value" id="audioStatus">Checking</span>
+    </div>
+
+    <div class="metric">
+        <span>Signage Uptime</span>
+        <span class="value" id="uptime">00:00:00</span>
+    </div>
+
+    <div class="metric">
+        <span>Total Video Playback</span>
         <span class="value" id="elapsed">00:00:00</span>
     </div>
 
     <div class="metric">
-        Completed Cycles:
+        <span>Completed Cycles</span>
         <span class="value" id="cycles">0</span>
     </div>
 
     <div class="metric">
-        Video Duration:
+        <span>Video Duration</span>
         <span class="value" id="duration">00:00:00</span>
     </div>
 
     <div class="metric">
-        Current Playback:
+        <span>Current Playback</span>
         <span class="value" id="progress">00:00:00</span>
     </div>
 
     <div class="metric">
-        Audio:
-        <span class="value" id="audioStatus">Checking</span>
+        <span>Video Resolution</span>
+        <span class="value" id="resolution">Loading</span>
     </div>
 
+    <div class="metric">
+        <span>Buffering Events</span>
+        <span class="value" id="buffering">0</span>
+    </div>
+
+    <div class="metric">
+        <span>Stall Events</span>
+        <span class="value" id="stalls">0</span>
+    </div>
+
+    <div class="metric">
+        <span>Playback Errors</span>
+        <span class="value" id="errors">0</span>
+    </div>
+
+    <div class="metric">
+        <span>Recovery Attempts</span>
+        <span class="value" id="recovery">0</span>
+    </div>
 </div>
 
+<pre id="debugPanel"></pre>
+
 <script>
+"use strict";
 
 const video = document.getElementById("backgroundVideo");
 
-const statusElement = document.getElementById("status");
-const elapsedElement = document.getElementById("elapsed");
-const cyclesElement = document.getElementById("cycles");
-const durationElement = document.getElementById("duration");
-const progressElement = document.getElementById("progress");
-const audioElement = document.getElementById("audioStatus");
+const ui = {
+    status: document.getElementById("status"),
+    audio: document.getElementById("audioStatus"),
+    uptime: document.getElementById("uptime"),
+    elapsed: document.getElementById("elapsed"),
+    cycles: document.getElementById("cycles"),
+    duration: document.getElementById("duration"),
+    progress: document.getElementById("progress"),
+    resolution: document.getElementById("resolution"),
+    buffering: document.getElementById("buffering"),
+    stalls: document.getElementById("stalls"),
+    errors: document.getElementById("errors"),
+    recovery: document.getElementById("recovery")
+};
 
+const debugPanel = document.getElementById("debugPanel");
+const debugEnabled =
+    new URLSearchParams(location.search).has("debug");
+
+if (debugEnabled) {
+    debugPanel.style.display = "block";
+}
+
+let sessionStart = performance.now();
 let completedCycles = 0;
 let totalPlayingSeconds = 0;
-let lastTick = null;
-let starting = false;
-let resetting = false;
 
-/* Format Time */
+let bufferingEvents = 0;
+let stallEvents = 0;
+let playbackErrors = 0;
+let recoveryAttempts = 0;
+
+let lastTick = performance.now();
+let lastVideoPosition = 0;
+let lastProgressAt = performance.now();
+
+let playbackStarting = false;
+let resetting = false;
+let recoveryInProgress = false;
+let waitingForRecovery = false;
+let autoplayBlocked = false;
+
+let recentEvents = [];
+let lastError = "None";
+
+const RECOVERY_CHECK_MS = 5000;
+const STALL_THRESHOLD_MS = 12000;
+const RECOVERY_COOLDOWN_MS = 15000;
+
+let lastRecoveryAt = 0;
 
 function formatTime(seconds) {
-
     if (!Number.isFinite(seconds) || seconds < 0) {
         seconds = 0;
     }
 
-    seconds = Math.floor(seconds);
+    const total = Math.floor(seconds);
 
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
 
-    return String(hours).padStart(2,"0") + ":" +
-           String(minutes).padStart(2,"0") + ":" +
-           String(secs).padStart(2,"0");
+    return [
+        hours,
+        minutes,
+        secs
+    ].map(v => String(v).padStart(2, "0")).join(":");
 }
 
-/* Update Audio Status */
+function logEvent(message) {
+    const entry =
+        new Date().toLocaleTimeString() + " " + message;
+
+    recentEvents.push(entry);
+
+    if (recentEvents.length > 15) {
+        recentEvents.shift();
+    }
+
+    console.log("[Digital Signage]", entry);
+}
+
+function setStatus(text) {
+    ui.status.textContent = text;
+}
 
 function updateAudioStatus() {
-
     if (video.paused) {
-        audioElement.textContent = "Not Playing";
+        ui.audio.textContent = autoplayBlocked
+            ? "Autoplay Blocked"
+            : "Not Playing";
     } else if (video.muted) {
-        audioElement.textContent = "Muted";
+        ui.audio.textContent = "Muted";
     } else {
-        audioElement.textContent = "Enabled (Requested)";
+        ui.audio.textContent = "Enabled (Requested)";
     }
 }
 
-/* Attempt Autoplay With Audio */
+function updateCounters() {
+    ui.cycles.textContent = completedCycles;
+    ui.buffering.textContent = bufferingEvents;
+    ui.stalls.textContent = stallEvents;
+    ui.errors.textContent = playbackErrors;
+    ui.recovery.textContent = recoveryAttempts;
+}
 
-async function startVideo() {
+async function startPlayback() {
+    if (playbackStarting) return;
 
-    if (starting) return;
-
-    starting = true;
+    playbackStarting = true;
+    autoplayBlocked = false;
 
     try {
-
         video.muted = false;
-        video.volume = 1.0;
+        video.volume = 1;
 
         await video.play();
 
-        statusElement.textContent = "Playing";
-        audioElement.textContent = "Enabled (Requested)";
-
-        console.log("Video started with audio requested");
+        setStatus("Playing");
+        logEvent("Unmuted playback started");
 
     } catch (error) {
-
-        console.warn("Unmuted autoplay blocked:", error);
+        logEvent("Unmuted autoplay rejected: " + error.name);
 
         video.muted = true;
 
         try {
-
             await video.play();
 
-            statusElement.textContent = "Playing (Muted)";
-            audioElement.textContent = "Muted - Autoplay Restriction";
+            setStatus("Playing (Muted)");
+            logEvent("Muted autoplay started");
 
         } catch (mutedError) {
+            autoplayBlocked = true;
+            setStatus("Autoplay Blocked");
+            lastError = mutedError.name + ": " +
+                mutedError.message;
 
-            statusElement.textContent = "Autoplay Blocked";
-            audioElement.textContent = "Unavailable";
-
-            console.error("Muted autoplay failed:", mutedError);
+            logEvent("Muted autoplay rejected: " +
+                mutedError.name);
         }
-
     } finally {
-
-        starting = false;
-
+        playbackStarting = false;
+        updateAudioStatus();
     }
 }
 
-/* Enable Audio After User Interaction */
-
-async function enableAudio() {
-
+async function enableAudioAfterGesture() {
     if (!video.muted) return;
 
     video.muted = false;
 
     try {
-
         await video.play();
 
-        statusElement.textContent = "Playing";
-        audioElement.textContent = "Enabled (Requested)";
+        logEvent("Audio enabled after interaction");
+        updateAudioStatus();
 
     } catch (error) {
-
         video.muted = true;
-
-        audioElement.textContent = "Muted - Audio Blocked";
-
-        console.warn("Audio activation blocked:", error);
+        logEvent("Audio enable rejected: " + error.name);
+        updateAudioStatus();
     }
 }
 
-/*
-   User interaction can permit audio playback.
-   No playback buttons are displayed.
-*/
-
-document.addEventListener("pointerdown", enableAudio);
-document.addEventListener("keydown", enableAudio);
-document.addEventListener("touchstart", enableAudio);
-
-/* Video Duration */
-
-video.addEventListener("loadedmetadata", function() {
-
-    durationElement.textContent =
-        formatTime(video.duration);
-
+["pointerdown", "touchstart", "keydown"].forEach(eventName => {
+    document.addEventListener(
+        eventName,
+        enableAudioAfterGesture,
+        { passive: true }
+    );
 });
 
-/* Completed Video Cycles */
+video.addEventListener("loadedmetadata", () => {
+    ui.duration.textContent = formatTime(video.duration);
 
-video.addEventListener("ended", async function() {
+    ui.resolution.textContent =
+        video.videoWidth + " x " + video.videoHeight;
 
+    logEvent("Video metadata loaded");
+});
+
+video.addEventListener("timeupdate", () => {
+    ui.progress.textContent =
+        formatTime(video.currentTime);
+
+    if (Math.abs(video.currentTime - lastVideoPosition) > 0.1) {
+        lastProgressAt = performance.now();
+        lastVideoPosition = video.currentTime;
+    }
+});
+
+video.addEventListener("ended", async () => {
     if (resetting) return;
 
     completedCycles++;
+    updateCounters();
 
-    cyclesElement.textContent = completedCycles;
+    logEvent("Completed video cycle " + completedCycles);
 
     video.currentTime = 0;
+    lastVideoPosition = 0;
+    lastProgressAt = performance.now();
 
     try {
-
         await video.play();
-
     } catch (error) {
-
-        statusElement.textContent = "Replay Blocked";
-
-        console.error(error);
-
+        lastError = error.name + ": " + error.message;
+        setStatus("Replay Blocked");
+        logEvent("Replay rejected");
     }
-
 });
 
-/* Playback Progress */
+video.addEventListener("playing", () => {
+    waitingForRecovery = false;
+    lastProgressAt = performance.now();
 
-video.addEventListener("timeupdate", function() {
-
-    progressElement.textContent =
-        formatTime(video.currentTime);
-
-});
-
-/* Playback Events */
-
-video.addEventListener("playing", function() {
-
-    statusElement.textContent =
-        video.muted ? "Playing (Muted)" : "Playing";
-
+    setStatus(video.muted ? "Playing (Muted)" : "Playing");
     updateAudioStatus();
-
+    logEvent("Video playing");
 });
 
-video.addEventListener("waiting", function() {
+video.addEventListener("waiting", () => {
+    bufferingEvents++;
+    updateCounters();
 
-    statusElement.textContent = "Buffering";
-
+    setStatus("Buffering");
+    logEvent("Buffering detected");
 });
 
-video.addEventListener("stalled", function() {
+video.addEventListener("stalled", () => {
+    stallEvents++;
+    updateCounters();
 
-    statusElement.textContent = "Stalled";
-
+    setStatus("Stalled");
+    logEvent("Media stalled");
 });
 
-video.addEventListener("error", function() {
+video.addEventListener("error", () => {
+    playbackErrors++;
+    updateCounters();
 
-    statusElement.textContent = "Video Error";
+    const code = video.error ? video.error.code : "Unknown";
 
+    lastError = "Media error code " + code;
+    setStatus("Video Error");
+
+    logEvent(lastError);
 });
 
-/* Playing Time Counter */
+video.addEventListener("pause", () => {
+    if (!resetting && !video.ended) {
+        setStatus("Paused");
+        updateAudioStatus();
+        logEvent("Video paused");
+    }
+});
 
-setInterval(function() {
+video.addEventListener("volumechange", updateAudioStatus);
 
+// Track approximate active playback time.
+setInterval(() => {
     const now = performance.now();
+    const delta = (now - lastTick) / 1000;
+
+    lastTick = now;
 
     if (
-        lastTick !== null &&
+        !document.hidden &&
         !video.paused &&
         !video.ended &&
         !video.seeking &&
         video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
     ) {
-
-        totalPlayingSeconds += Math.min(
-            (now - lastTick) / 1000,
-            1.5
-        );
-
+        totalPlayingSeconds += Math.min(delta, 1.5);
     }
 
-    lastTick = now;
+    ui.uptime.textContent =
+        formatTime((now - sessionStart) / 1000);
 
-    elapsedElement.textContent =
+    ui.elapsed.textContent =
         formatTime(totalPlayingSeconds);
+
+    ui.progress.textContent =
+        formatTime(video.currentTime);
 
 }, 1000);
 
-/* Reset Digital Signage */
+// Recovery monitor
+setInterval(async () => {
+    if (document.hidden || resetting || playbackStarting ||
+        recoveryInProgress || autoplayBlocked) {
+        return;
+    }
+
+    if (video.error) return;
+
+    const now = performance.now();
+
+    if (now - lastRecoveryAt < RECOVERY_COOLDOWN_MS) {
+        return;
+    }
+
+    const unexpectedlyPaused =
+        video.paused && !video.ended;
+
+    const noProgress =
+        !video.paused &&
+        !video.seeking &&
+        video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+        now - lastProgressAt > STALL_THRESHOLD_MS;
+
+    if (!unexpectedlyPaused && !noProgress) {
+        return;
+    }
+
+    recoveryInProgress = true;
+    recoveryAttempts++;
+    lastRecoveryAt = now;
+
+    updateCounters();
+    setStatus("Recovering");
+
+    logEvent("Playback recovery attempted");
+
+    try {
+        await video.play();
+
+        waitingForRecovery = false;
+        lastProgressAt = performance.now();
+
+        logEvent("Recovery play request accepted");
+
+    } catch (error) {
+        lastError = error.name + ": " + error.message;
+        logEvent("Recovery failed: " + error.name);
+
+        if (error.name === "NotAllowedError") {
+            autoplayBlocked = true;
+            setStatus("Autoplay Blocked");
+        } else {
+            setStatus("Recovery Failed");
+        }
+    } finally {
+        recoveryInProgress = false;
+    }
+
+}, RECOVERY_CHECK_MS);
 
 async function resetSignage() {
-
     resetting = true;
 
     video.pause();
 
-    video.currentTime = 0;
+    try {
+        video.currentTime = 0;
+    } catch (error) {
+        logEvent("Reset seek unavailable");
+    }
+
+    sessionStart = performance.now();
+    lastTick = sessionStart;
+    lastProgressAt = sessionStart;
+    lastVideoPosition = 0;
 
     completedCycles = 0;
     totalPlayingSeconds = 0;
-    lastTick = null;
+    bufferingEvents = 0;
+    stallEvents = 0;
+    playbackErrors = 0;
+    recoveryAttempts = 0;
 
-    cyclesElement.textContent = "0";
-    elapsedElement.textContent = "00:00:00";
-    progressElement.textContent = "00:00:00";
+    lastRecoveryAt = 0;
+    autoplayBlocked = false;
+
+    updateCounters();
+
+    ui.uptime.textContent = "00:00:00";
+    ui.elapsed.textContent = "00:00:00";
+    ui.progress.textContent = "00:00:00";
+
+    logEvent("Signage session reset");
 
     resetting = false;
 
-    await startVideo();
-
+    await startPlayback();
 }
 
-/* Reset When Signage Returns */
-
-document.addEventListener("visibilitychange", function() {
-
+document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
-
         resetSignage();
-
     }
-
 });
 
-/* Start Automatically */
+// Optional diagnostic overlay
+if (debugEnabled) {
+    setInterval(() => {
+        const canPlay = type =>
+            video.canPlayType(type) || "No";
 
-startVideo();
+        debugPanel.textContent = [
+            "MTR-A DIGITAL SIGNAGE DIAGNOSTICS",
+            "",
+            "URL: " + location.href,
+            "Browser: " + navigator.userAgent,
+            "Secure context: " + window.isSecureContext,
+            "Iframe: " + (window.self !== window.top),
+            "",
+            "Video source: " + (video.currentSrc || "Not loaded"),
+            "H.264/AAC: " +
+                canPlay('video/mp4; codecs="avc1.42E01E, mp4a.40.2"'),
+            "MP4: " + canPlay("video/mp4"),
+            "Ready state: " + video.readyState,
+            "Network state: " + video.networkState,
+            "Paused: " + video.paused,
+            "Muted: " + video.muted,
+            "Current time: " + video.currentTime.toFixed(2),
+            "Video size: " +
+                video.videoWidth + " x " + video.videoHeight,
+            "",
+            "Last error: " + lastError,
+            "",
+            "RECENT EVENTS",
+            recentEvents.join("\n")
+        ].join("\n");
+    }, 1000);
+}
+
+// Initial values
+updateCounters();
+startPlayback();
 
 </script>
-
 </body>
 </html>
