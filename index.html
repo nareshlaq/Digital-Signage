@@ -114,11 +114,10 @@ body {
 
 <body>
 
-<!-- Full-screen background video -->
+<!-- Full-screen video with audio requested -->
 <video
     id="backgroundVideo"
     autoplay
-    muted
     playsinline
     preload="auto"
 >
@@ -126,13 +125,11 @@ body {
     Your browser does not support HTML5 video.
 </video>
 
-<!-- Header -->
 <div class="header">
     <h1>TekVizion Labs</h1>
     <p>Microsoft Teams Rooms Digital Signage Testing</p>
 </div>
 
-<!-- Monitoring panel -->
 <div class="monitor">
 
     <h2>Digital Signage Monitor</h2>
@@ -164,7 +161,7 @@ body {
 
     <div class="metric">
         Audio:
-        <span class="value" id="audioStatus">Muted</span>
+        <span class="value" id="audioStatus">Requested</span>
     </div>
 
 </div>
@@ -200,19 +197,21 @@ function formatTime(seconds) {
            String(secs).padStart(2, "0");
 }
 
-// Start video automatically
+// Start video automatically with audio
 async function startVideo() {
     try {
-        video.muted = true;
-        video.volume = 1;
+        video.muted = false;
+        video.volume = 1.0;
 
         await video.play();
 
         statusElement.textContent = "Playing";
-        audioElement.textContent = "Muted (Autoplay)";
+        audioElement.textContent = "Enabled (Requested)";
 
     } catch (error) {
-        statusElement.textContent = "Autoplay blocked";
+        statusElement.textContent = "Autoplay with Audio Blocked";
+        audioElement.textContent = "Blocked";
+
         console.error("Autoplay failed:", error);
     }
 }
@@ -250,7 +249,7 @@ video.addEventListener("ended", async function() {
     try {
         await video.play();
     } catch (error) {
-        statusElement.textContent = "Replay blocked";
+        statusElement.textContent = "Replay Blocked";
         console.error("Replay failed:", error);
     }
 });
@@ -303,7 +302,7 @@ setInterval(function() {
         formatTime(totalPlayingSeconds);
 
     audioElement.textContent =
-        video.muted ? "Muted" : "Enabled";
+        video.muted ? "Muted" : "Enabled (Requested)";
 
 }, 1000);
 
