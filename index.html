@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +8,7 @@
 <title>MTR-A Digital Signage Testing</title>
 
 <style>
+
 * {
     box-sizing: border-box;
 }
@@ -24,6 +26,8 @@ body {
     overflow: hidden;
 }
 
+/* Background Video */
+
 #backgroundVideo {
     position: fixed;
     inset: 0;
@@ -33,12 +37,14 @@ body {
     z-index: 0;
 }
 
+/* Header */
+
 .header {
     position: absolute;
     top: 25px;
     left: 30px;
     z-index: 1;
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(0,0,0,0.7);
     padding: 20px 30px;
     border-radius: 12px;
 }
@@ -54,15 +60,17 @@ body {
     font-size: 18px;
 }
 
+/* Monitoring Panel */
+
 .monitor {
     position: absolute;
     bottom: 30px;
     right: 30px;
     z-index: 1;
-    background: rgba(0, 0, 0, 0.82);
+    background: rgba(0,0,0,0.85);
     padding: 25px;
     border-radius: 15px;
-    width: 390px;
+    width: 420px;
     max-width: calc(100% - 60px);
 }
 
@@ -82,6 +90,7 @@ body {
 }
 
 @media (max-width: 600px) {
+
     .header {
         top: 12px;
         left: 12px;
@@ -100,7 +109,6 @@ body {
         right: 12px;
         bottom: 12px;
         padding: 15px;
-        width: 330px;
         max-width: calc(100% - 24px);
     }
 
@@ -109,12 +117,14 @@ body {
         margin: 10px 0;
     }
 }
+
 </style>
 </head>
 
 <body>
 
-<!-- Full-screen video with audio requested -->
+<!-- Video -->
+
 <video
     id="backgroundVideo"
     autoplay
@@ -122,13 +132,19 @@ body {
     preload="auto"
 >
     <source src="signage.mp4" type="video/mp4">
-    Your browser does not support HTML5 video.
 </video>
 
+<!-- Header -->
+
 <div class="header">
+
     <h1>TekVizion Labs</h1>
+
     <p>Microsoft Teams Rooms Digital Signage Testing</p>
+
 </div>
+
+<!-- Monitor -->
 
 <div class="monitor">
 
@@ -161,12 +177,13 @@ body {
 
     <div class="metric">
         Audio:
-        <span class="value" id="audioStatus">Requested</span>
+        <span class="value" id="audioStatus">Checking</span>
     </div>
 
 </div>
 
 <script>
+
 const video = document.getElementById("backgroundVideo");
 
 const statusElement = document.getElementById("status");
@@ -179,9 +196,13 @@ const audioElement = document.getElementById("audioStatus");
 let completedCycles = 0;
 let totalPlayingSeconds = 0;
 let lastTick = null;
+let starting = false;
+let resetting = false;
 
-// Convert seconds to HH:MM:SS
+/* Format Time */
+
 function formatTime(seconds) {
+
     if (!Number.isFinite(seconds) || seconds < 0) {
         seconds = 0;
     }
@@ -192,14 +213,34 @@ function formatTime(seconds) {
     const minutes = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
 
-    return String(hours).padStart(2, "0") + ":" +
-           String(minutes).padStart(2, "0") + ":" +
-           String(secs).padStart(2, "0");
+    return String(hours).padStart(2,"0") + ":" +
+           String(minutes).padStart(2,"0") + ":" +
+           String(secs).padStart(2,"0");
 }
 
-// Start video automatically with audio
+/* Update Audio Status */
+
+function updateAudioStatus() {
+
+    if (video.paused) {
+        audioElement.textContent = "Not Playing";
+    } else if (video.muted) {
+        audioElement.textContent = "Muted";
+    } else {
+        audioElement.textContent = "Enabled (Requested)";
+    }
+}
+
+/* Attempt Autoplay With Audio */
+
 async function startVideo() {
+
+    if (starting) return;
+
+    starting = true;
+
     try {
+
         video.muted = false;
         video.volume = 1.0;
 
@@ -208,17 +249,179 @@ async function startVideo() {
         statusElement.textContent = "Playing";
         audioElement.textContent = "Enabled (Requested)";
 
-    } catch (error) {
-        statusElement.textContent = "Autoplay with Audio Blocked";
-        audioElement.textContent = "Blocked";
+        console.log("Video started with audio requested");
 
-        console.error("Autoplay failed:", error);
+    } catch (error) {
+
+        console.warn("Unmuted autoplay blocked:", error);
+
+        video.muted = true;
+
+        try {
+
+            await video.play();
+
+            statusElement.textContent = "Playing (Muted)";
+            audioElement.textContent = "Muted - Autoplay Restriction";
+
+        } catch (mutedError) {
+
+            statusElement.textContent = "Autoplay Blocked";
+            audioElement.textContent = "Unavailable";
+
+            console.error("Muted autoplay failed:", mutedError);
+        }
+
+    } finally {
+
+        starting = false;
+
     }
 }
 
-// Reset video and counters
-function resetSignage() {
+/* Enable Audio After User Interaction */
+
+async function enableAudio() {
+
+    if (!video.muted) return;
+
+    video.muted = false;
+
+    try {
+
+        await video.play();
+
+        statusElement.textContent = "Playing";
+        audioElement.textContent = "Enabled (Requested)";
+
+    } catch (error) {
+
+        video.muted = true;
+
+        audioElement.textContent = "Muted - Audio Blocked";
+
+        console.warn("Audio activation blocked:", error);
+    }
+}
+
+/*
+   User interaction can permit audio playback.
+   No playback buttons are displayed.
+*/
+
+document.addEventListener("pointerdown", enableAudio);
+document.addEventListener("keydown", enableAudio);
+document.addEventListener("touchstart", enableAudio);
+
+/* Video Duration */
+
+video.addEventListener("loadedmetadata", function() {
+
+    durationElement.textContent =
+        formatTime(video.duration);
+
+});
+
+/* Completed Video Cycles */
+
+video.addEventListener("ended", async function() {
+
+    if (resetting) return;
+
+    completedCycles++;
+
+    cyclesElement.textContent = completedCycles;
+
+    video.currentTime = 0;
+
+    try {
+
+        await video.play();
+
+    } catch (error) {
+
+        statusElement.textContent = "Replay Blocked";
+
+        console.error(error);
+
+    }
+
+});
+
+/* Playback Progress */
+
+video.addEventListener("timeupdate", function() {
+
+    progressElement.textContent =
+        formatTime(video.currentTime);
+
+});
+
+/* Playback Events */
+
+video.addEventListener("playing", function() {
+
+    statusElement.textContent =
+        video.muted ? "Playing (Muted)" : "Playing";
+
+    updateAudioStatus();
+
+});
+
+video.addEventListener("waiting", function() {
+
+    statusElement.textContent = "Buffering";
+
+});
+
+video.addEventListener("stalled", function() {
+
+    statusElement.textContent = "Stalled";
+
+});
+
+video.addEventListener("error", function() {
+
+    statusElement.textContent = "Video Error";
+
+});
+
+/* Playing Time Counter */
+
+setInterval(function() {
+
+    const now = performance.now();
+
+    if (
+        lastTick !== null &&
+        !video.paused &&
+        !video.ended &&
+        !video.seeking &&
+        video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+    ) {
+
+        totalPlayingSeconds += Math.min(
+            (now - lastTick) / 1000,
+            1.5
+        );
+
+    }
+
+    lastTick = now;
+
+    elapsedElement.textContent =
+        formatTime(totalPlayingSeconds);
+
+}, 1000);
+
+/* Reset Digital Signage */
+
+async function resetSignage() {
+
+    resetting = true;
+
     video.pause();
+
     video.currentTime = 0;
 
     completedCycles = 0;
@@ -229,91 +432,26 @@ function resetSignage() {
     elapsedElement.textContent = "00:00:00";
     progressElement.textContent = "00:00:00";
 
-    startVideo();
+    resetting = false;
+
+    await startVideo();
+
 }
 
-// Display video duration
-video.addEventListener("loadedmetadata", function() {
-    durationElement.textContent =
-        formatTime(video.duration);
-});
+/* Reset When Signage Returns */
 
-// Count completed video cycles
-video.addEventListener("ended", async function() {
-    completedCycles++;
-
-    cyclesElement.textContent = completedCycles;
-
-    video.currentTime = 0;
-
-    try {
-        await video.play();
-    } catch (error) {
-        statusElement.textContent = "Replay Blocked";
-        console.error("Replay failed:", error);
-    }
-});
-
-// Update current playback position
-video.addEventListener("timeupdate", function() {
-    progressElement.textContent =
-        formatTime(video.currentTime);
-});
-
-// Update playback status
-video.addEventListener("playing", function() {
-    statusElement.textContent = "Playing";
-});
-
-video.addEventListener("waiting", function() {
-    statusElement.textContent = "Buffering";
-});
-
-video.addEventListener("pause", function() {
-    if (!video.ended) {
-        statusElement.textContent = "Paused";
-    }
-});
-
-video.addEventListener("error", function() {
-    statusElement.textContent = "Video Error";
-});
-
-// Track active playback time
-setInterval(function() {
-    const now = performance.now();
-
-    if (
-        lastTick !== null &&
-        !video.paused &&
-        !video.ended &&
-        !video.seeking &&
-        video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
-    ) {
-        totalPlayingSeconds += Math.min(
-            (now - lastTick) / 1000,
-            1.5
-        );
-    }
-
-    lastTick = now;
-
-    elapsedElement.textContent =
-        formatTime(totalPlayingSeconds);
-
-    audioElement.textContent =
-        video.muted ? "Muted" : "Enabled (Requested)";
-
-}, 1000);
-
-// Reset when signage becomes visible again
 document.addEventListener("visibilitychange", function() {
+
     if (!document.hidden) {
+
         resetSignage();
+
     }
+
 });
 
-// Automatically start playback
+/* Start Automatically */
+
 startVideo();
 
 </script>
