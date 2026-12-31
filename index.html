@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>TekVizion MTR-A Digital Signage</title>
+<title>TekVizion Labs Digital Signage</title>
 
 <style>
 * {
@@ -21,10 +21,10 @@ html, body {
 body {
     background: #000;
     color: white;
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: Arial, sans-serif;
 }
 
-/* VIDEO - OUTSIDE SLIDESHOW */
+/* BACKGROUND VIDEO */
 
 #backgroundVideo {
     position: fixed;
@@ -36,13 +36,13 @@ body {
     z-index: 0;
 }
 
-/* SLIDESHOW */
+/* SLIDES */
 
 #stage {
     position: relative;
-    z-index: 1;
     width: 100%;
     height: 100%;
+    z-index: 1;
 }
 
 .slide {
@@ -50,7 +50,7 @@ body {
     inset: 0;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 800ms ease;
+    transition: opacity 0.8s ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -62,7 +62,7 @@ body {
     z-index: 2;
 }
 
-/* SLIDE 1 - CLOCK */
+/* CLOCK SLIDE */
 
 #slide-clock {
     flex-direction: column;
@@ -90,7 +90,7 @@ body {
     color: #55c5ff;
 }
 
-/* SLIDE 2 - VIDEO */
+/* VIDEO SLIDE */
 
 #slide-video {
     background: transparent;
@@ -102,19 +102,15 @@ body {
     left: 30px;
     padding: 20px 30px;
     border-radius: 12px;
-    background: rgba(0,0,0,0.75);
+    background: rgba(0, 0, 0, 0.75);
 }
 
 .video-overlay h2 {
-    color: #55c5ff;
     margin: 0 0 10px;
+    color: #55c5ff;
 }
 
-.video-overlay p {
-    margin: 6px 0;
-}
-
-/* SLIDE 3 - AUDIO */
+/* AUDIO SLIDE */
 
 #slide-audio {
     flex-direction: column;
@@ -151,12 +147,12 @@ body {
     animation: audioWave 1s infinite ease-in-out;
 }
 
-.audio-bar:nth-child(2) { animation-delay: .1s; }
-.audio-bar:nth-child(3) { animation-delay: .2s; }
-.audio-bar:nth-child(4) { animation-delay: .3s; }
-.audio-bar:nth-child(5) { animation-delay: .4s; }
-.audio-bar:nth-child(6) { animation-delay: .5s; }
-.audio-bar:nth-child(7) { animation-delay: .6s; }
+.audio-bar:nth-child(2) { animation-delay: 0.1s; }
+.audio-bar:nth-child(3) { animation-delay: 0.2s; }
+.audio-bar:nth-child(4) { animation-delay: 0.3s; }
+.audio-bar:nth-child(5) { animation-delay: 0.4s; }
+.audio-bar:nth-child(6) { animation-delay: 0.5s; }
+.audio-bar:nth-child(7) { animation-delay: 0.6s; }
 
 @keyframes audioWave {
     0%, 100% { height: 25px; }
@@ -164,13 +160,12 @@ body {
 }
 
 .audio-note {
-    opacity: .65;
     font-size: 18px;
+    opacity: 0.65;
     text-align: center;
-    padding: 0 20px;
 }
 
-/* SLIDE 4 - BRAND */
+/* BRAND SLIDE */
 
 #slide-brand {
     flex-direction: column;
@@ -187,30 +182,14 @@ body {
     font-size: clamp(45px, 9vw, 130px);
     font-weight: bold;
     color: #55c5ff;
-    text-align: center;
 }
 
 .brand-tagline {
     font-size: clamp(20px, 3vw, 35px);
-    opacity: .8;
-    text-align: center;
+    opacity: 0.8;
 }
 
-.badges {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 15px;
-    padding: 20px;
-}
-
-.badge {
-    border: 1px solid #55c5ff;
-    padding: 12px 24px;
-    border-radius: 30px;
-}
-
-/* SLIDE 5 - STATS */
+/* STATS SLIDE */
 
 #slide-stats {
     flex-direction: column;
@@ -221,7 +200,6 @@ body {
 .stats-title {
     font-size: clamp(25px, 4vw, 55px);
     color: #55c5ff;
-    text-align: center;
 }
 
 .stats-grid {
@@ -235,29 +213,26 @@ body {
 .stat-value {
     font-size: clamp(22px, 4vw, 60px);
     color: #4ade80;
-    font-weight: 300;
 }
 
 .stat-label {
     font-size: clamp(12px, 1.5vw, 20px);
-    opacity: .7;
-    margin-top: 10px;
+    opacity: 0.7;
 }
 
 .confirmation {
     font-size: clamp(18px, 2.5vw, 35px);
     color: #4ade80;
-    text-align: center;
 }
 
-/* PERMANENT MONITOR */
+/* MONITOR */
 
 .monitor {
     position: fixed;
     top: 20px;
     right: 20px;
     z-index: 100;
-    background: rgba(0,0,0,.82);
+    background: rgba(0, 0, 0, 0.82);
     padding: 15px 20px;
     border-radius: 12px;
     min-width: 260px;
@@ -296,9 +271,6 @@ body {
     bottom: 18px;
     right: 20px;
     z-index: 200;
-    background: rgba(0,0,0,.7);
-    padding: 8px 15px;
-    border-radius: 8px;
 }
 
 /* DEBUG */
@@ -309,7 +281,7 @@ body {
     left: 20px;
     bottom: 45px;
     z-index: 300;
-    background: rgba(0,0,0,.9);
+    background: rgba(0, 0, 0, 0.9);
     color: #9dffb0;
     padding: 15px;
     max-width: 650px;
@@ -317,73 +289,67 @@ body {
     overflow: auto;
     font-size: 12px;
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
 }
 
-@media (max-width: 600px) {
-    .monitor {
-        top: 8px;
-        right: 8px;
-        padding: 8px;
-        min-width: 0;
-        font-size: 11px;
-    }
-
-    .stats-grid {
-        gap: 12px;
-        width: 95%;
-    }
-
-    .video-overlay {
-        left: 10px;
-        bottom: 40px;
-        padding: 10px;
-    }
-}
 </style>
 </head>
 
 <body>
 
-<!-- VIDEO REMAINS OUTSIDE SLIDESHOW -->
+<!-- VIDEO OUTSIDE SLIDES -->
+
 <video
     id="backgroundVideo"
     autoplay
-    muted
     playsinline
     preload="auto"
 >
     <source src="signage.mp4" type="video/mp4">
-    Your browser does not support HTML5 video.
 </video>
 
 <div id="stage">
 
-<!-- SLIDE 1: CLOCK -->
+<!-- SLIDE 1 -->
 
 <div class="slide active" id="slide-clock">
-    <div class="clock-title">TekVizion Labs Digital Signage</div>
+
+    <div class="clock-title">
+        TekVizion Labs Digital Signage
+    </div>
+
     <div id="clock-time">00:00:00</div>
+
     <div id="clock-date">Loading Date</div>
+
     <div>Microsoft Teams Rooms on Android</div>
+
 </div>
 
-<!-- SLIDE 2: VIDEO -->
+<!-- SLIDE 2 -->
 
 <div class="slide" id="slide-video">
+
     <div class="video-overlay">
+
         <h2>Video Playback Test</h2>
+
         <p>Status: <span id="videoStatus">Starting</span></p>
+
         <p>Video Cycles: <span id="videoCycles">0</span></p>
-        <p>Current Playback:
+
+        <p>
+            Current Playback:
             <span id="videoProgress">00:00:00</span>
         </p>
+
     </div>
+
 </div>
 
-<!-- SLIDE 3: AUDIO -->
+<!-- SLIDE 3 -->
 
 <div class="slide" id="slide-audio">
+
     <div class="audio-title">Audio Playback Test</div>
 
     <div class="audio-bars">
@@ -401,36 +367,33 @@ body {
     </div>
 
     <div class="audio-note">
-        Audio comes from the video.
-        Animated bars are decorative, not an audio measurement.
+        Audio is sourced from the video.
     </div>
+
 </div>
 
-<!-- SLIDE 4: BRAND -->
+<!-- SLIDE 4 -->
 
 <div class="slide" id="slide-brand">
+
     <div class="brand-logo">TekVizion Labs</div>
+
     <div class="brand-tagline">
         Microsoft Teams Rooms Digital Signage Testing
     </div>
 
-    <div class="badges">
-        <span class="badge">HTTPS</span>
-        <span class="badge">Video Playback</span>
-        <span class="badge">Audio Test</span>
-        <span class="badge">Automatic Loop</span>
-        <span class="badge">Cycle Monitoring</span>
-    </div>
 </div>
 
-<!-- SLIDE 5: STATS -->
+<!-- SLIDE 5 -->
 
 <div class="slide" id="slide-stats">
+
     <div class="stats-title">
         Digital Signage Test Confirmation
     </div>
 
     <div class="stats-grid">
+
         <div>
             <div class="stat-value" id="statUptime">00:00:00</div>
             <div class="stat-label">Signage Uptime</div>
@@ -460,18 +423,21 @@ body {
             <div class="stat-value" id="statErrors">0</div>
             <div class="stat-label">Playback Errors</div>
         </div>
+
     </div>
 
     <div class="confirmation" id="confirmation">
         Checking Digital Signage...
     </div>
-</div>
 
 </div>
 
-<!-- PERMANENT MONITOR -->
+</div>
+
+<!-- MONITOR -->
 
 <div class="monitor">
+
     <div class="monitor-title">Digital Signage Monitor</div>
 
     <div class="metric">
@@ -479,7 +445,7 @@ body {
     </div>
 
     <div class="metric">
-        Audio: <span class="value" id="audioStatus">Muted</span>
+        Audio: <span class="value" id="audioStatus">Checking</span>
     </div>
 
     <div class="metric">
@@ -491,20 +457,25 @@ body {
     </div>
 
     <div class="metric">
-        Signage Cycles: <span class="value" id="signageCycles">0</span>
+        Signage Cycles:
+        <span class="value" id="signageCycles">0</span>
     </div>
 
     <div class="metric">
-        Video Cycles: <span class="value" id="cycles">0</span>
+        Video Cycles:
+        <span class="value" id="cycles">0</span>
     </div>
 
     <div class="metric">
-        Buffering: <span class="value" id="buffering">0</span>
+        Buffering:
+        <span class="value" id="buffering">0</span>
     </div>
 
     <div class="metric">
-        Errors: <span class="value" id="errors">0</span>
+        Errors:
+        <span class="value" id="errors">0</span>
     </div>
+
 </div>
 
 <div id="slideCounter">1 / 5</div>
@@ -516,19 +487,24 @@ body {
 
 const SLIDE_DURATION = 12000;
 
-const slides = [...document.querySelectorAll(".slide")];
+const slides = Array.from(
+    document.querySelectorAll(".slide")
+);
+
 const video = document.getElementById("backgroundVideo");
 
-const $ = id => document.getElementById(id);
+function getElement(id) {
+    return document.getElementById(id);
+}
 
 let currentSlide = 0;
 let signageCycles = 0;
 let videoCycles = 0;
 
-let sessionStart = performance.now();
-let lastTick = sessionStart;
-
+let sessionStart = Date.now();
 let totalPlayback = 0;
+let lastTick = performance.now();
+
 let bufferingEvents = 0;
 let playbackErrors = 0;
 
@@ -538,42 +514,384 @@ let autoplayBlocked = false;
 let recentEvents = [];
 
 const debugEnabled =
-    new URLSearchParams(location.search).has("debug");
+    new URLSearchParams(window.location.search).has("debug");
+
+/* TIME FORMAT */
 
 function formatTime(seconds) {
+
     if (!Number.isFinite(seconds) || seconds < 0) {
         seconds = 0;
     }
 
     const n = Math.floor(seconds);
 
-    return [
-        Math.floor(n / 3600),
-        Math.floor((n % 3600) / 60),
-        n % 60
-    ].map(v => String(v).padStart(2, "0")).join(":");
+    const hours = Math.floor(n / 3600);
+    const minutes = Math.floor((n % 3600) / 60);
+    const secs = n % 60;
+
+    return String(hours).padStart(2, "0") + ":" +
+           String(minutes).padStart(2, "0") + ":" +
+           String(secs).padStart(2, "0");
 }
 
-function log(message) {
-    recentEvents.push(
-        new Date().toLocaleTimeString() + " " + message
-    );
+/* LOGGING */
+
+function logEvent(message) {
+
+    recentEvents.push(message);
 
     if (recentEvents.length > 15) {
         recentEvents.shift();
     }
 
-    console.log("[Signage]", message);
-}
-
-function setStatus(text) {
-    $("status").textContent = text;
-    $("videoStatus").textContent = text;
+    console.log("[Digital Signage]", message);
 }
 
 /* SLIDESHOW */
 
 function showSlide(index) {
-    slides.forEach(slide => slide.classList.remove("active"));
 
-    
+    slides.forEach(function(slide) {
+        slide.classList.remove("active");
+    });
+
+    slides[index].classList.add("active");
+
+    getElement("slideCounter").textContent =
+        (index + 1) + " / " + slides.length;
+
+    const progress = getElement("progress");
+
+    progress.style.transition = "none";
+    progress.style.width = "0%";
+
+    void progress.offsetWidth;
+
+    progress.style.transition =
+        "width " + SLIDE_DURATION + "ms linear";
+
+    progress.style.width = "100%";
+}
+
+function nextSlide() {
+
+    currentSlide++;
+
+    if (currentSlide >= slides.length) {
+        currentSlide = 0;
+        signageCycles++;
+    }
+
+    showSlide(currentSlide);
+}
+
+/* CLOCK */
+
+function updateClock() {
+
+    const now = new Date();
+
+    getElement("clock-time").textContent =
+        now.toLocaleTimeString("en-IN", {
+            hour12: false
+        });
+
+    getElement("clock-date").textContent =
+        now.toLocaleDateString("en-IN", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+}
+
+/* STATUS */
+
+function setStatus(text) {
+    getElement("status").textContent = text;
+    getElement("videoStatus").textContent = text;
+}
+
+function updateAudio() {
+
+    let text = "Checking";
+
+    if (video.paused) {
+        text = autoplayBlocked
+            ? "Autoplay Blocked"
+            : "Not Playing";
+    } else if (video.muted) {
+        text = "Muted";
+    } else {
+        text = "Enabled (Requested)";
+    }
+
+    getElement("audioStatus").textContent = text;
+    getElement("audioTestStatus").textContent = text;
+}
+
+/* VIDEO AUTOPLAY */
+
+async function startPlayback() {
+
+    autoplayBlocked = false;
+
+    try {
+
+        video.muted = false;
+        video.volume = 1;
+
+        await video.play();
+
+        setStatus("Playing");
+        logEvent("Video started with audio requested");
+
+    } catch (error) {
+
+        logEvent("Unmuted autoplay blocked");
+
+        video.muted = true;
+
+        try {
+
+            await video.play();
+
+            setStatus("Playing (Muted)");
+            logEvent("Muted autoplay started");
+
+        } catch (mutedError) {
+
+            autoplayBlocked = true;
+            setStatus("Autoplay Blocked");
+
+            logEvent("Muted autoplay also blocked");
+        }
+    }
+
+    updateAudio();
+}
+
+/* AUDIO AFTER USER INTERACTION */
+
+async function enableAudio() {
+
+    if (!video.muted) {
+        return;
+    }
+
+    video.muted = false;
+
+    try {
+        await video.play();
+        logEvent("Audio enabled after interaction");
+    } catch (error) {
+        video.muted = true;
+        logEvent("Audio activation blocked");
+    }
+
+    updateAudio();
+}
+
+document.addEventListener("pointerdown", enableAudio);
+document.addEventListener("keydown", enableAudio);
+document.addEventListener("touchstart", enableAudio);
+
+/* VIDEO EVENTS */
+
+video.addEventListener("timeupdate", function() {
+
+    getElement("videoProgress").textContent =
+        formatTime(video.currentTime);
+});
+
+video.addEventListener("ended", async function() {
+
+    if (resetting) {
+        return;
+    }
+
+    videoCycles++;
+
+    getElement("videoCycles").textContent = videoCycles;
+
+    video.currentTime = 0;
+
+    try {
+        await video.play();
+    } catch (error) {
+        setStatus("Replay Blocked");
+    }
+});
+
+video.addEventListener("playing", function() {
+
+    setStatus(video.muted ? "Playing (Muted)" : "Playing");
+
+    updateAudio();
+});
+
+video.addEventListener("waiting", function() {
+
+    bufferingEvents++;
+
+    setStatus("Buffering");
+});
+
+video.addEventListener("error", function() {
+
+    playbackErrors++;
+
+    setStatus("Video Error");
+});
+
+video.addEventListener("volumechange", updateAudio);
+
+/* MONITOR UPDATE */
+
+function updateMonitor() {
+
+    const now = performance.now();
+    const delta = (now - lastTick) / 1000;
+
+    lastTick = now;
+
+    if (
+        !document.hidden &&
+        !video.paused &&
+        !video.ended &&
+        !video.seeking &&
+        video.readyState >= 2
+    ) {
+        totalPlayback += Math.min(delta, 1.5);
+    }
+
+    const uptime = (Date.now() - sessionStart) / 1000;
+
+    getElement("uptime").textContent = formatTime(uptime);
+    getElement("elapsed").textContent = formatTime(totalPlayback);
+
+    getElement("cycles").textContent = videoCycles;
+    getElement("signageCycles").textContent = signageCycles;
+
+    getElement("buffering").textContent = bufferingEvents;
+    getElement("errors").textContent = playbackErrors;
+
+    getElement("statUptime").textContent = formatTime(uptime);
+    getElement("statSlideCycles").textContent = signageCycles;
+    getElement("statVideoCycles").textContent = videoCycles;
+    getElement("statPlayback").textContent =
+        formatTime(totalPlayback);
+
+    getElement("statBuffering").textContent = bufferingEvents;
+    getElement("statErrors").textContent = playbackErrors;
+
+    let message;
+
+    if (video.error) {
+        message = "Video Playback Error";
+    } else if (autoplayBlocked) {
+        message = "Autoplay Blocked";
+    } else if (video.paused) {
+        message = "Video Paused";
+    } else if (video.readyState < 2) {
+        message = "Video Loading or Buffering";
+    } else {
+        message = video.muted
+            ? "Video Playing - Audio Muted"
+            : "Video Playing - Audio Enabled (Requested)";
+    }
+
+    getElement("confirmation").textContent = message;
+}
+
+/* RESET */
+
+async function resetSignage() {
+
+    resetting = true;
+
+    video.pause();
+    video.currentTime = 0;
+
+    currentSlide = 0;
+    signageCycles = 0;
+    videoCycles = 0;
+
+    totalPlayback = 0;
+    bufferingEvents = 0;
+    playbackErrors = 0;
+
+    sessionStart = Date.now();
+    lastTick = performance.now();
+
+    autoplayBlocked = false;
+
+    getElement("videoCycles").textContent = "0";
+    getElement("videoProgress").textContent = "00:00:00";
+
+    showSlide(0);
+
+    resetting = false;
+
+    await startPlayback();
+}
+
+document.addEventListener("visibilitychange", function() {
+
+    if (!document.hidden) {
+        resetSignage();
+    }
+});
+
+/* DEBUG */
+
+if (debugEnabled) {
+
+    getElement("debugPanel").style.display = "block";
+
+    setInterval(function() {
+
+        getElement("debugPanel").textContent = [
+            "MTR-A DIGITAL SIGNAGE DEBUG",
+            "",
+            "URL: " + location.href,
+            "Browser: " + navigator.userAgent,
+            "Iframe: " + (window.self !== window.top),
+            "",
+            "Video Source: " + video.currentSrc,
+            "Paused: " + video.paused,
+            "Muted: " + video.muted,
+            "Ready State: " + video.readyState,
+            "Current Time: " + video.currentTime.toFixed(2),
+            "Video Resolution: " +
+                video.videoWidth + "x" + video.videoHeight,
+            "",
+            "RECENT EVENTS",
+            recentEvents.join("\n")
+        ].join("\n");
+
+    }, 1000);
+}
+
+/* INITIALIZATION */
+
+updateClock();
+showSlide(0);
+updateMonitor();
+
+setInterval(updateClock, 1000);
+setInterval(updateMonitor, 1000);
+
+setInterval(function() {
+    if (!document.hidden) {
+        nextSlide();
+    }
+}, SLIDE_DURATION);
+
+startPlayback();
+
+</script>
+
+</body>
+</html>
